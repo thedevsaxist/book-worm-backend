@@ -1,6 +1,7 @@
 package main
 
 import (
+	"book_worm_backend/api/middleware"
 	"database/sql"
 	"log"
 	"net/http"
@@ -33,6 +34,5 @@ func main() {
 	router := mux.NewRouter().StrictSlash(true)
 
 	log.Printf("Server running at http://localhost%v/\n", port)
-	log.Fatal(http.ListenAndServe(port, router))
-
+	log.Fatal(http.ListenAndServe(port, middleware.LoadMiddlewares(router)))
 }
