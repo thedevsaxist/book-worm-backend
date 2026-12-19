@@ -2,12 +2,13 @@ package main
 
 import (
 	"book_worm_backend/api/middleware"
+	"book_worm_backend/api/routes"
+	"book_worm_backend/stores"
 	"database/sql"
 	"log"
 	"net/http"
 	"os"
 
-	"github.com/gorilla/mux"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -31,8 +32,11 @@ func main() {
 		log.Fatal("No port found")
 	}
 
-	router := mux.NewRouter().StrictSlash(true)
+	repositories := routes.Repositories{
+		Auth:    &stores.AuthRepository{DB: db},
+		Profile: &stores.ProfileRepository{DB: db},
+	}
 
 	log.Printf("Server running at http://localhost%v/\n", port)
-	log.Fatal(http.ListenAndServe(port, middleware.LoadMiddlewares(router)))
+	log.Fatal(http.ListenAndServe(port, middleware.LoadMiddlewares(routes.RegisterRoutes(&repositories))))
 }

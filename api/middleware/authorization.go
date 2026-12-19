@@ -2,9 +2,16 @@ package middleware
 
 import (
 	"book_worm_backend/services"
+	"context"
 	"net/http"
 	"strings"
 )
+
+var exemptions = []string{
+	"/auth/login", "/auth/create-account",
+}
+
+type ctxKey struct{}
 
 func AuthMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -12,9 +19,12 @@ func AuthMiddleware(next http.Handler) http.Handler {
 
 		path := r.URL.Path
 
-		if strings.Contains(path, "/auth/") {
-			next.ServeHTTP(w, r)
-			return
+		for _, e := range exemptions {
+			if path == e {
+				next.ServeHTTP(w, r)
+				return
+			}
+
 		}
 
 		if !strings.HasPrefix(authenticationHeader, "Bearer ") {
@@ -29,14 +39,16 @@ func AuthMiddleware(next http.Handler) http.Handler {
 			return
 		}
 
-		_, err := services.VerifyToken(tokenString)
+		claims, err := services.VerifyToken(tokenString)
 
-		if err != nil {
+		if err != nil || claims.TokenType != services.TokenAccess {
 			http.Error(w, "Invalid auth token", http.StatusUnauthorized)
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		ctx := context.WithValue(r.Context(), ctxKey{}, claims)
+
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 
 }

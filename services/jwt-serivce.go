@@ -21,16 +21,25 @@ func jwtSecret() ([]byte, error) {
 	return []byte(jwtSecretString), nil
 }
 
+type TokenType string
+
+const (
+	TokenAccess  TokenType = "access"
+	TokenRefresh TokenType = "refresh"
+)
+
 type JWTCustomClaims struct {
-	Id       pgtype.UUID `json:"id" db:"id"`
-	Username string      `json:"username" db:"username"`
+	Id        pgtype.UUID `json:"id" db:"id"`
+	Username  string      `json:"username" db:"username"`
+	TokenType TokenType   `json:"token_type"`
 	jwt.RegisteredClaims
 }
 
-func GenerateToken(id pgtype.UUID, username string, expires_at_in_minutes int) (string, *JWTCustomClaims, error) {
+func GenerateToken(id pgtype.UUID, username string, tokenType TokenType, expires_at_in_minutes int) (string, *JWTCustomClaims, error) {
 	claims := JWTCustomClaims{
 		Id:       id,
 		Username: username,
+		TokenType: tokenType,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Duration(expires_at_in_minutes) * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
