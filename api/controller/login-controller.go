@@ -27,19 +27,21 @@ func LoginController(w http.ResponseWriter, r *http.Request, repo *stores.AuthRe
 	}
 
 	if err := validate.Struct(loginReq); err != nil {
+		fmt.Printf("Invalid credentials %v", err)
 		http.Error(w, "Invalid login credentials", http.StatusBadRequest)
 		return
 	}
 
 	result := services.Login(repo, &loginReq)
 	if errors.Is(result.Error, stores.ErrInvalidCredentials) {
-
+		fmt.Printf("Invalid credentials %v", result.Error)
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 
 	}
 
 	if result.Error != nil {
+		fmt.Printf("Invalid credentials %v", result.Error)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -47,11 +49,13 @@ func LoginController(w http.ResponseWriter, r *http.Request, repo *stores.AuthRe
 	user, err := profileRepo.GetUserByEmail(loginReq.Email)
 
 	if errors.Is(err, stores.ErrInvalidCredentials) {
+		fmt.Printf("Invalid credentials %v", err)
 		http.Error(w, "Invalid Credentials", http.StatusBadRequest)
 		return
 	}
 
 	if err != nil {
+		fmt.Printf("Internal Server Error %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}

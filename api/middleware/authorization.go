@@ -4,11 +4,12 @@ import (
 	"book_worm_backend/services"
 	"context"
 	"net/http"
+	"slices"
 	"strings"
 )
 
 var exemptions = []string{
-	"/auth/login", "/auth/create-account",
+	"/auth/login", "/auth/create-account", "/auth/refresh-token", "/auth/log-out", "/auth/forgot-password",
 }
 
 type ctxKey struct{}
@@ -19,12 +20,9 @@ func AuthMiddleware(next http.Handler) http.Handler {
 
 		path := r.URL.Path
 
-		for _, e := range exemptions {
-			if path == e {
-				next.ServeHTTP(w, r)
-				return
-			}
-
+		if slices.Contains(exemptions, path) {
+			next.ServeHTTP(w, r)
+			return
 		}
 
 		if !strings.HasPrefix(authenticationHeader, "Bearer ") {

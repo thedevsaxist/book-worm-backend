@@ -3,6 +3,7 @@ package routes
 import (
 	"book_worm_backend/api/controller"
 	"book_worm_backend/stores"
+	"encoding/json"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -29,8 +30,17 @@ func (h *AuthHandler) CreateAccountRoute(w http.ResponseWriter, r *http.Request)
 	controller.CreateAccountController(w, r, h.Auth)
 }
 
-func (h *AuthHandler) RefreshTokenRoute(w http.ResponseWriter, r *http.Request) {}
+func (h *AuthHandler) RefreshTokenRoute(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotFound)
+	json.NewEncoder(w).Encode(map[string]string{"error": "Sorry! We couldn't find what you were looking for"})
+}
 
-func (h *AuthHandler) LogOutRoute(w http.ResponseWriter, r *http.Request) {}
+func (h *AuthHandler) LogOutRoute(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotFound)
+	json.NewEncoder(w).Encode(map[string]string{"error": "Sorry! We couldn't find what you were looking for"})
+}
 
-func (h *AuthHandler) ForgotPasswordRoute(w http.ResponseWriter, r *http.Request) {}
+func (h *AuthHandler) ForgotPasswordRoute(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotFound)
+	json.NewEncoder(w).Encode(map[string]string{"error": "Sorry! We couldn't find what you were looking for"})
+}
